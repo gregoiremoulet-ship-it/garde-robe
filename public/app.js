@@ -4,7 +4,7 @@
    Sections : constantes · utilitaires · stockage & migration ·
    dialogues · dates & porté · météo · générateur · vues
    ========================================================= */
-const VERSION = "12";
+const VERSION = "13";
 
 /* ---------- constantes ---------- */
 const CATS = ["T-shirt", "Chemise", "Pull & sweat", "Bas", "Veste", "Chaussures"];
@@ -47,6 +47,7 @@ function migrate() {
   const ren = n => (REN.find(x => x[0] === n) || [, n])[1];
   S.outfits.forEach(o => o.name = ren(o.name));
   Object.values(W()).forEach(w => w.name = ren(w.name));
+  IREN.forEach(([o, n]) => { const c = byName(o); if (c && !byName(n)) { c.name = n; c.style = null } if (S.defItems) S.defItems = S.defItems.map(k => k === o ? n : k) });
   const g = byName("Jean brut G-Star");
   if (g) { S.clothes = S.clothes.filter(x => x !== g); S.outfits.forEach(o => o.items = o.items.filter(i => i !== g.id)) }
   S.clothes.forEach(c => { if (c.cat === "Haut") c.cat = /^(pull|sweat)/i.test(c.name) ? "Pull & sweat" : "T-shirt"; delete c.occ });
