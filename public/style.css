@@ -12,7 +12,7 @@ body:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
 header{padding:26px 22px 4px;max-width:760px;margin:auto}
 h1{font-family:var(--head);font-weight:700;font-size:40px;margin:0;letter-spacing:-1.5px;background:linear-gradient(90deg,#fff,#ffd2c4,#d8c2ff,#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 8s linear infinite}
 h1:after{content:".";color:var(--a);-webkit-text-fill-color:var(--a)}
-#sub{color:var(--mut);font-size:12px;margin-top:4px;text-transform:capitalize}
+#sub{color:var(--mut);font-size:12px;margin-top:4px}
 main{max-width:760px;margin:auto;padding:8px 18px;animation:fu .45s ease both}
 h2{font-family:var(--head);font-weight:600;font-size:28px;letter-spacing:-.8px;margin:26px 0 14px}
 
