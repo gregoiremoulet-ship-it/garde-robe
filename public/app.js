@@ -4,7 +4,7 @@
    Sections : constantes · utilitaires · stockage & migration ·
    dialogues · dates & porté · météo · générateur · vues
    ========================================================= */
-const VERSION = "13";
+const VERSION = "14";
 
 /* ---------- constantes ---------- */
 const CATS = ["T-shirt", "Chemise", "Pull & sweat", "Bas", "Veste", "Chaussures"];
