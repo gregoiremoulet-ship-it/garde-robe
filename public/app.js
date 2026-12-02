@@ -4,7 +4,7 @@
    Sections : constantes · utilitaires · stockage & migration ·
    dialogues · dates & porté · météo · générateur · vues
    ========================================================= */
-const VERSION = "14";
+const VERSION = "15";
 
 /* ---------- constantes ---------- */
 const CATS = ["T-shirt", "Chemise", "Pull & sweat", "Bas", "Veste", "Chaussures"];
@@ -75,8 +75,37 @@ function migrate() {
   }
   S.defLooks = DEFL.map(d => d[0]);
   S.outfits.forEach(o => { delete o.render; delete o.occ; o.seas = SS(o) });
+  if (v < 15) S.outfits.forEach(o => { addTee(o); if (weakName(o.name)) { const old = o.name; o.name = autoName(o.items); Object.values(W()).forEach(w => { if (w.id === o.id || w.name === old) w.name = o.name }) } });
   delete S.me;
-  S.defV = 12;
+  S.defV = 15;
+}
+
+/* ---------- noms automatiques & t-shirt manquant ---------- */
+const lc = s => s.toLowerCase();
+function short(c) {
+  const n = c.name, col = lc(c.color);
+  const rules = [[/cuir/i, "Cuir"], [/laine/i, "Laine marine"], [/k-way/i, "Stone"], [/^veste beige/i, "Harrington"], [/vert et rose|flatbush/i, "Flatbush"], [/marinière/i, "Marinière"], [/henley/i, "Henley"], [/stüssy/i, "Stüssy"], [/carhartt/i, "Carhartt"],
+    [/torsadé/i, "Torsadé " + col], [/col roulé/i, "Col roulé " + col], [/zip/i, "Zip " + col], [/polo/i, "Polo " + col], [/stone/i, "Stone " + col], [/capuche/i, "Hoodie " + col],
+    [/jean bleu clair/i, "denim clair"], [/jean bleu foncé/i, "denim brut"], [/^jean/i, "jean " + col], [/^pantalon/i, "pantalon " + col], [/^veste/i, "Veste " + col], [/^pull/i, "Pull " + col], [/^t-shirt/i, "Tee " + col], [/^chemise/i, "Chemise " + col]];
+  for (const [r, s] of rules) if (r.test(n)) return s;
+  return n
+}
+function autoName(items) {
+  const cs = items.map(C).filter(Boolean), f = k => cs.find(c => c.cat === k);
+  const parts = [f("Veste"), f("Pull & sweat") || f("Chemise") || f("T-shirt"), f("Bas")].filter(Boolean).map(short);
+  let n = parts.join(" · ") || "Tenue", i = 2;
+  while (S.outfits.some(o => o.name === n)) n = parts.join(" · ") + " " + "I".repeat(i++);
+  return n
+}
+const weakName = n => !n || /^look\b|^idée|^idee|\s\d+$/i.test(n.trim()) || S.clothes.some(c => c.name === n);
+function addTee(o) {
+  const cs = o.items.map(C).filter(Boolean);
+  if (cs.some(c => ["T-shirt", "Chemise"].includes(c.cat))) return;
+  const p = cs.find(c => c.cat === "Pull & sweat");
+  if (p && /col roulé/i.test(p.name)) return;
+  const want = !p ? ["T-shirt blanc fin normal"] : /capuche|sweat/i.test(p.name) ? ["T-shirt blanc épais", "T-shirt noir épais"] : ["Blanc", "Beige"].includes(p.color) ? ["T-shirt bleu foncé près du corps", "T-shirt blanc près du corps"] : ["T-shirt blanc fin normal", "T-shirt blanc près du corps"];
+  const t = want.map(byName).find(Boolean) || S.clothes.find(c => c.cat === "T-shirt" && c.color === "Blanc");
+  if (t) o.items = [t.id, ...o.items]
 }
 
 /* ---------- dialogues (remplacent prompt / confirm) ---------- */
